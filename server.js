@@ -188,7 +188,7 @@ const server = createServer(async (req, res) => {
       const content = readFileSync(asset.path);
       res.writeHead(200, {
         'content-type': asset.type,
-        'cache-control': pathname === '/' || pathname === '/index.html' ? 'no-cache' : 'public, max-age=3600',
+        'cache-control': 'no-cache',
       });
       res.end(content);
       return;
