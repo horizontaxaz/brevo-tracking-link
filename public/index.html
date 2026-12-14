@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brevo Tracking Link</title>
+  <meta name="description" content="Send a Brevo test email and extract wrapped click-tracking links from the rendered message." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </span>
+          <div>
+            <h1>Brevo Tracking Link</h1>
+            <p class="subtitle">Wrap any URL through a Brevo transactional email and extract its click-tracking link.</p>
+          </div>
+        </div>
+        <div id="config-status" class="config-status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span class="status-text">Checking configuration…</span>
+        </div>
+      </div>
+
+      <div id="config-alert" class="banner banner-warn" hidden role="alert">
+        <strong>Missing environment variables:</strong>
+        <span id="config-missing-list"></span>
+        <span>Set these in your Dockhand stack environment settings and redeploy.</span>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="generator-heading">
+      <h2 id="generator-heading" class="sr-only">Generate tracking link</h2>
+      <form id="track-form" class="track-form" novalidate>
+        <label class="field-label" for="target-url">Destination URL</label>
+        <div class="input-row">
+          <input
+            id="target-url"
+            name="url"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://example.com/your-landing-page"
+            required
+          />
+          <button id="submit-btn" type="submit" class="btn btn-primary">
+            <span class="btn-label">Generate Link</span>
+          </button>
+        </div>
+
+        <details class="options-drawer">
+          <summary>Email options</summary>
+          <div class="options-grid">
+            <div class="field">
+              <label class="field-label" for="custom-subject">Subject</label>
+              <input
+                id="custom-subject"
+                name="subject"
+                type="text"
+                placeholder="Tracking link test"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label" for="custom-recipient">Recipient override</label>
+              <input
+                id="custom-recipient"
+                name="recipient"
+                type="email"
+                placeholder="Uses TEST_RECIPIENT by default"
+              />
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <div id="progress-bar" class="progress-panel" hidden aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="progress-copy">
+          <p id="progress-message" class="progress-message">Sending test email…</p>
+          <p id="progress-meta" class="progress-meta"></p>
+        </div>
+      </div>
+
+      <div id="error-banner" class="banner banner-error" hidden role="alert">
+        <strong id="error-title">Request failed</strong>
+        <p id="error-message"></p>
+      </div>
+    </section>
+
+    <section id="result-section" class="panel" hidden aria-labelledby="result-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="result-heading">Extracted Tracking Links</h2>
+          <p id="result-meta" class="meta-line"></p>
+        </div>
+        <div class="panel-actions">
+          <button id="copy-all-btn" type="button" class="btn btn-secondary btn-sm">Copy all</button>
+          <a id="download-links-btn" href="/api/links.txt?download=1" class="btn btn-secondary btn-sm">links.txt</a>
+        </div>
+      </div>
+
+      <div id="result-warning" class="banner banner-warn" hidden></div>
+
+      <div class="tabs" role="tablist" aria-label="Link view">
+        <button id="tab-unique" type="button" class="tab is-active" role="tab" aria-selected="true">
+          Unique <span id="unique-count" class="count">0</span>
+        </button>
+        <button id="tab-all" type="button" class="tab" role="tab" aria-selected="false">
+          All occurrences <span id="all-count" class="count">0</span>
+        </button>
+      </div>
+
+      <ul id="links-list" class="links-list"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="history-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="history-heading">Recent Runs</h2>
+          <p class="meta-line">Saved in <code>/app/data</code> and persisted across restarts.</p>
+        </div>
+        <button id="clear-history-btn" type="button" class="btn btn-ghost btn-sm" hidden>Clear</button>
+      </div>
+
+      <div id="history-empty" class="empty-state">
+        No runs yet. Paste a URL above to send a test email and extract its Brevo tracking link.
+      </div>
+      <ul id="history-list" class="history-list" hidden></ul>
+    </section>
+
+    <details class="api-drawer">
+      <summary>HTTP API &amp; CLI usage</summary>
+      <div class="api-content">
+        <p class="api-label">Trigger via HTTP API (returns JSON):</p>
+        <div class="code-block">
+          <pre><code id="curl-example">curl -X POST http://localhost:3000/api/track \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com"}'</code></pre>
+          <button id="copy-curl-btn" type="button" class="btn btn-secondary btn-xs">Copy</button>
+        </div>
+        <p class="api-label">Fetch the latest <code>links.txt</code>:</p>
+        <div class="code-block">
+          <pre><code id="links-curl-example">curl http://localhost:3000/api/links.txt</code></pre>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+services:
+  brevo-tracking-link:
+    image: ghcr.io/horizontaxaz/brevo-tracking-link:latest
+    container_name: brevo-tracking-link
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      BREVO_API_KEY: "${BREVO_API_KEY:-}"
+      SENDER_EMAIL: "${SENDER_EMAIL:-}"
+      SENDER_NAME: "${SENDER_NAME:-Link Tester}"
+      TEST_RECIPIENT: "${TEST_RECIPIENT:-}"
+      PORT: "3000"
+      DATA_DIR: "/app/data"
+    volumes:
+      - brevo_tracking_data:/app/data
+      # Optional: mount a custom HTML email template
+      # - ./template.html:/app/template.html:ro
+
+volumes:
+  brevo_tracking_data:

@@ -1,0 +1,15 @@
+{
+  "name": "brevo-tracking-link",
+  "version": "1.0.0",
+  "description": "Generate and inspect Brevo click-tracking links via Web UI, HTTP API, or CLI.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "start:env": "node --env-file=.env server.js",
+    "cli": "node --env-file=.env index.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
